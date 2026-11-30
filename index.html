@@ -194,7 +194,8 @@ table.pt .tot td{background:#1F3864;color:#fff}
 table.rtm{border-collapse:collapse;font:13px/1.25 'Segoe UI',Arial,sans-serif;background:#fff;color:#000}
 table.rtm td,table.rtm th{padding:5px 12px;text-align:center;font-weight:700;white-space:nowrap;border:1px solid #fff}
 table.rtm .hdr td{background:#fff;text-align:left;border:0;padding:3px 10px}
-table.rtm thead .h2 th{background:#FFE699;color:#000}table.rtm thead .h2 th:last-child{background:#000;color:#fff}
+table.rtm thead .h2 th{background:#FFE699;color:#000}table.rtm thead .h2 th:last-child,.rtm thead .h2 th.tgh{background:#000;color:#fff}
+.rtm td.vr{text-align:right}
 table.rtm td.rr{background:#FFE699;cursor:pointer}table.rtm td.v{background:#F2F2F2;font-weight:700}
 table.rtm tr.tt td{background:#000;color:#fff}
 table.rtm tr.sel td.rr{outline:3px solid #1f48f3}
@@ -454,12 +455,12 @@ function renderPz(){
   return `<div class="card pc${F.prazo===k?' sel':''}" style="--c:${c}" data-f="prazo" data-v="${k}"><div class="l">${k}${k==='VENCIDO'?' · chegam vencendo':''}</div><div class="v">${fN(x.length)}</div><div class="sub">${pct(x.length,l.length)} · ${fR(v)}</div></div>`}).join('')}
 function renderRt(){
  const l=view('rota').filter(e=>!outRota(e)),cm={},rm={};
- l.forEach(e=>{cm[e.cid]=(cm[e.cid]||0)+1;const r=rm[e.rota]||(rm[e.rota]={t:0,c:{}});r.t++;r.c[e.cid]=(r.c[e.cid]||0)+1});
- const cs=Object.keys(cm).sort((a,b)=>cm[b]-cm[a]),rs=Object.keys(rm).sort((a,b)=>rm[b].t-rm[a].t||rotaCmp(a,b)),nc=cs.length+2;
+ let tv=0;l.forEach(e=>{cm[e.cid]=(cm[e.cid]||0)+1;const r=rm[e.rota]||(rm[e.rota]={t:0,v:0,c:{}});r.t++;r.v+=(e.val||0);tv+=(e.val||0);r.c[e.cid]=(r.c[e.cid]||0)+1});
+ const cs=Object.keys(cm).sort((a,b)=>cm[b]-cm[a]),rs=Object.keys(rm).sort((a,b)=>rm[b].t-rm[a].t||rotaCmp(a,b)),nc=cs.length+3;
  if(!rs.length){$('rt').innerHTML='<div class="sub" style="padding:10px">Sem dados</div>';return}
- $('rt').innerHTML=`<table class="rtm"><thead><tr class="h2"><th>ROTAS</th>${cs.map(c=>`<th>${esc(c)}</th>`).join('')}<th>Total Geral</th></tr></thead><tbody>`+
-  rs.map(r=>`<tr class="${F.rota===r?'sel':''}"><td class="rr" data-f="rota" data-v="${esc(r)}">${esc(r)}</td>${cs.map(c=>`<td class="v">${rm[r].c[c]||''}</td>`).join('')}<td class="v"><b>${rm[r].t}</b></td></tr>`).join('')+
-  `<tr class="tt"><td>Total Geral</td>${cs.map(c=>`<td>${cm[c]}</td>`).join('')}<td>${l.length}</td></tr></tbody></table>`}
+ $('rt').innerHTML=`<table class="rtm"><thead><tr class="h2"><th>ROTAS</th>${cs.map(c=>`<th>${esc(c)}</th>`).join('')}<th class="tgh">Total Geral</th><th>Valor (R$)</th></tr></thead><tbody>`+
+  rs.map(r=>`<tr class="${F.rota===r?'sel':''}"><td class="rr" data-f="rota" data-v="${esc(r)}">${esc(r)}</td>${cs.map(c=>`<td class="v">${rm[r].c[c]||''}</td>`).join('')}<td class="v"><b>${rm[r].t}</b></td><td class="v vr">${fR(rm[r].v)}</td></tr>`).join('')+
+  `<tr class="tt"><td>Total Geral</td>${cs.map(c=>`<td>${cm[c]}</td>`).join('')}<td>${l.length}</td><td class="vr">${fR(tv)}</td></tr></tbody></table>`}
 function facet(id,key,extra){
  const l=view(key),m=new Map();
  l.forEach(e=>{const k=dim[key](e),o=m.get(k)||{n:0,v:0,x:extra?extra(e):''};o.n++;o.v+=e.val;m.set(k,o)});
